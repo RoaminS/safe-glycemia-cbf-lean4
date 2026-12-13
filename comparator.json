@@ -1,0 +1,21 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "SafeGlycemia.positivity_and_iob_conservation",
+    "SafeGlycemia.continuous_iob_hocbf_safety",
+    "SafeGlycemia.cbf_qp_minimal_override_optimality",
+    "SafeGlycemia.sampled_data_and_dropout_horizon",
+    "SafeGlycemia.cgm_interstitial_lag_and_noise_tube",
+    "SafeGlycemia.population_parametric_robustness",
+    "SafeGlycemia.reactive_controller_hypoglycemia_impossibility",
+    "SafeGlycemia.exercise_sensitivity_surge_critical_threshold",
+    "SafeGlycemia.bihormonal_glucagon_rescue_separation",
+    "SafeGlycemia.multi_cycle_sampled_aid_indefinite_safety"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ]
+}

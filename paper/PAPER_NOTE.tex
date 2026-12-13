@@ -1,0 +1,74 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{geometry}
+\usepackage{hyperref}
+
+\geometry{margin=1in}
+\sloppy
+
+\title{\textbf{SafeGlycemia-CBF: Closed-Form IOB-Compensated Control Barrier Functions for Automated Insulin Delivery Under CGM Lag, Exercise Surges, and Sensor Dropouts in Lean 4}}
+\author{Romain Kocupyr\\
+\texttt{rkocupyr@gmail.com}}
+\date{December 13, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We present \texttt{SafeGlycemia}, a self-contained Lean~4.36.0 formalization (10 comparator-checked theorem declarations, Mathlib commit \texttt{fc4f59e577feb1a4956671bc04ac18aaaf8cd842}) of exact continuous-time and sampled-data hypoglycemia prevention for unilateral automated insulin delivery (artificial pancreas) modeled by the 3-compartment Bergman glucose--insulin PK/PD minimal model coupled with first-order interstitial continuous glucose monitor (CGM) diffusion lag. Introducing the dimensionless Insulin-on-Board (IOB) action potential $\Phi(X, I) = X/p_2 + (p_3/(p_2 n)) I$, whose time derivative cancels plasma--interstitial coupling identically ($\dot{\Phi} = -X + (p_3/(p_2 n)) u$), we construct twin closed-form log-nadir Control Barrier Functions $(B_1, B_2)$ and certify: (1) positivity invariance and exact IOB conservation (\texttt{Theorem 1}); (2) continuous-time forward invariance $G(t) \ge G_{\min}\exp(S_{\max}\Phi(X, I)) \ge G_{\min}$ under unilateral pump $u \ge 0$, arbitrary nonnegative meals $D \ge 0$, and unannounced exercise surges with zero deadlock (\texttt{Theorem 2}); (3) exact $L^2$ minimal-intervention optimality of the closed-form CBF-QP safety filter (\texttt{Theorem 3}); (4) discrete sampled-data cycle invariance and an unlimited CGM sensor blackout horizon under pump suspension (\texttt{Theorem 4}); (5) an exact interstitial CGM lag and bounded measurement-noise envelope (\texttt{Theorem 5}); (6) simultaneous population-wide safety across an unknown physiological parameter box $\Theta$ (\texttt{Theorem 6}); (7) a universal Lyapunov impossibility theorem proving that IOB-blind reactive threshold-suspend controllers inevitably crash below $G_{\min}$ even under instantaneous $u \equiv 0$ shutoff (\texttt{Theorem 7}); (8) the sharp necessary and sufficient critical unannounced exercise uptake threshold $r_{\max} < p_1(G_b/G_{\min}-1)$ (\texttt{Theorem 8}); (9) exact bi-hormonal glucagon/rescue-carbohydrate separation outside the insulin-only safe set (\texttt{Theorem 9}); and (10) indefinite multi-cycle closed-loop safety under irregular CGM sampling (\texttt{Theorem 10}). All results are mathematical ODE theorems accompanied by reproducible in-silico virtual-patient simulations; no human clinical validation is claimed.
+\end{abstract}
+
+\section{Toolchain and Formal Architecture}
+
+The formalization is pinned to \texttt{leanprover/lean4:v4.36.0} and Mathlib \texttt{fc4f59e577feb1a4956671bc04ac18aaaf8cd842}. Pure definitions reside in \texttt{SafeGlycemia/Defs.lean} (mirrored verbatim in \texttt{Challenge.lean}), with complete zero-\texttt{sorry} proofs split across \texttt{SafeGlycemia/Core.lean} (\texttt{Theorems 1--3}), \texttt{SafeGlycemia/DelayRobust.lean} (\texttt{Theorems 4--6, 10}), and \texttt{SafeGlycemia/Separation.lean} (\texttt{Theorems 7--9}). Equivalence between \texttt{Challenge.lean} and \texttt{Solution.lean} is checked via \texttt{lake comparator {-}{-}config comparator.json}.
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}rllp{4.6cm}@{}}
+\toprule
+\# & Lean Declaration (\texttt{SafeGlycemia.*}) & Module & Scope \\
+\midrule
+1 & \texttt{positivity\_and\_iob\_conservation} & \texttt{Core} & $G>0, X,I\ge 0$ and $\dot{\Phi}=-X+(p_3/(p_2 n))u$ \\
+2 & \texttt{continuous\_iob\_hocbf\_safety} & \texttt{Core} & Twin CBF invariance $G\ge G_{\min}e^{S_{\max}\Phi}$, zero deadlock \\
+3 & \texttt{cbf\_qp\_minimal\_override\_optimality} & \texttt{Core} & Unique $L^2$ projection on $[0, \min(u_{\max}, u_{\mathrm{CBF}})]$ \\
+4 & \texttt{sampled\_data\_and\_dropout\_horizon} & \texttt{DelayRobust} & Discrete cycle cap \& unlimited $u=0$ blackout safety \\
+5 & \texttt{cgm\_interstitial\_lag\_and\_noise\_tube} & \texttt{DelayRobust} & Interstitial lag $\Delta_{\mathrm{lag}}$ + noise lower bound $G_{\mathrm{lb}}$ \\
+6 & \texttt{population\_parametric\_robustness} & \texttt{DelayRobust} & Single worst-case design certifies all $p \in \Theta$ \\
+7 & \texttt{reactive\_controller\_hypoglycemia\_impossibility} & \texttt{Separation} & Universal Lyapunov crash $< G_{\min}$ despite $u \equiv 0$ \\
+8 & \texttt{exercise\_sensitivity\_surge\_critical\_threshold} & \texttt{Separation} & Sharp threshold $r_{\max} < p_1(G_b/G_{\min}-1)$ \\
+9 & \texttt{bihormonal\_glucagon\_rescue\_separation} & \texttt{Separation} & Exact rescue rate $D_{\mathrm{rescue}}$ outside insulin-only set \\
+10 & \texttt{multi\_cycle\_sampled\_aid\_indefinite\_safety} & \texttt{DelayRobust} & Indefinite multi-cycle closed-loop induction \\
+\bottomrule
+\end{tabular}
+\caption{All 10 comparator declarations in \texttt{SafeGlycemia} (\texttt{Challenge.lean} / \texttt{comparator.json}).}
+\label{tab:decls}
+\end{table}
+
+\section{In-Silico Virtual T1D Cohort Verification}
+
+Standalone pure-Python verification in \texttt{deliverable/\allowbreak test\_safe\_glycemia.py} (6 test groups including exact \texttt{Fraction} CBF-QP checks and 14 adversarial mutations) passes 100\%. Table~\ref{tab:cohort} summarizes the 1,000-patient synthetic virtual T1D cohort in \texttt{deliverable/\allowbreak benchmark\_t1d\_cohort.py} (\texttt{seed = 20261213}, 12-hour horizon, two unannounced meals, 60-min unannounced exercise surge, 10-min interstitial CGM lag, $\pm 4$\,mg/dL CGM noise, and 25-min sensor blackout).
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Synthetic Controller (1,000 Virtual Patients) & $<70$\,mg/dL & $<54$\,mg/dL & Worst $\min G$ & Mean TIR \\
+\midrule
+Naive Reactive PD + Suspend ($80$\,mg/dL) & 958 (95.8\%) & 592 (59.2\%) & 23.79\,mg/dL & 81.18\% \\
+\texttt{SafeGlycemia-CBF} (Population Box $\Theta$) & 0 (0.0\%) & 0 (0.0\%) & 93.99\,mg/dL & 67.53\% \\
+\texttt{SafeGlycemia-CBF} (Personalized) & 0 (0.0\%) & 0 (0.0\%) & 86.66\,mg/dL & 74.62\% \\
+\bottomrule
+\end{tabular}
+\caption{Reproducible in-silico ODE benchmark (\texttt{deliverable/\allowbreak benchmark\_summary.json}). Purely synthetic simulations; no human clinical validation is claimed.}
+\label{tab:cohort}
+\end{table}
+
+\end{document}

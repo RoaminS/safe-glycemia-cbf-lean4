@@ -1,0 +1,33 @@
+{
+  "seed": 20261213,
+  "n_patients": 1000,
+  "horizon_min": 720.0,
+  "floor_Gmin_mg_dL": 70.0,
+  "severe_floor_mg_dL": 54.0,
+  "controllers": {
+    "naive_pid_suspend": {
+      "hypo_lt70_patients": 958,
+      "hypo_lt70_pct": 95.8,
+      "severe_lt54_patients": 592,
+      "severe_lt54_pct": 59.2,
+      "worst_min_G_mg_dL": 23.79,
+      "mean_TIR_70_180_pct": 81.18
+    },
+    "cbf_population": {
+      "hypo_lt70_patients": 0,
+      "hypo_lt70_pct": 0.0,
+      "severe_lt54_patients": 0,
+      "severe_lt54_pct": 0.0,
+      "worst_min_G_mg_dL": 93.99,
+      "mean_TIR_70_180_pct": 67.53
+    },
+    "cbf_personalized": {
+      "hypo_lt70_patients": 0,
+      "hypo_lt70_pct": 0.0,
+      "severe_lt54_patients": 0,
+      "severe_lt54_pct": 0.0,
+      "worst_min_G_mg_dL": 86.66,
+      "mean_TIR_70_180_pct": 74.62
+    }
+  }
+}

@@ -1,0 +1,88 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "SafeGlycemia-CBF: Closed-Form IOB-Compensated Control Barrier Functions for Automated Insulin Delivery in Lean 4"
+  description: >-
+    Self-contained Lean 4 (v4.36.0) formalization of 10 comparator-checked theorems on exact
+    continuous-time and sampled-data hypoglycemia prevention for unilateral automated insulin
+    delivery modeled by the 3-compartment Bergman glucose-insulin PK/PD minimal model coupled
+    with first-order interstitial CGM sensor lag. Introduces the exact dimensionless IOB action
+    potential Phi(X, I) = X/p2 + (p3/(p2*n))*I whose derivative cancels plasma-interstitial
+    coupling identically, and certifies: positivity invariance and IOB conservation, twin
+    closed-form log-nadir Control Barrier Function invariance with zero deadlock under meals and
+    unannounced exercise surges, exact L2 minimal-intervention optimality of the CBF-QP safety
+    filter, discrete zero-order-hold pump ceilings with an unlimited CGM blackout safety horizon
+    under suspension, an exact interstitial CGM lag and bounded measurement-noise tube,
+    population-wide parametric robustness across an unknown patient box Theta, a universal
+    Lyapunov impossibility theorem proving IOB-blind reactive threshold-suspend crashes below
+    Gmin despite instantaneous u = 0 shutoff, the sharp necessary and sufficient critical
+    unannounced exercise uptake threshold, exact bi-hormonal glucagon rescue separation outside
+    the insulin-only safe set, and indefinite multi-cycle closed-loop safety under irregular
+    sampling.
+  authors:
+    - "Romain Kocupyr"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Romain Kocupyr"
+
+classification:
+  arxiv: ["math.OC", "q-bio.QM", "eess.SY"]
+  msc2020: ["93D05", "93C15", "92C50", "34D20"]
+
+sources:
+  - title: "Physiologic evaluation of factors controlling glucose tolerance in man: measurement of insulin sensitivity and beta-cell glucose sensitivity from the response to intravenous glucose"
+    authors: ["Richard N. Bergman", "Lawrence S. Phillips", "Claudio Cobelli"]
+    type: "article"
+    relationship: "background"
+    identifier: "https://doi.org/10.1172/JCI110398"
+  - title: "Safe Glucose Regulation in Artificial Pancreas Systems via Robust Control Barrier Functions"
+    authors: ["Sahaj Saxena", "Navin Kumar"]
+    type: "article"
+    relationship: "background"
+    identifier: "https://doi.org/10.1177/01423312251405018"
+  - title: "Glycemic Safety Tube: A Provably Safe Control Framework for Artificial Pancreas Systems under Parametric Uncertainty"
+    authors: ["Pukhrambam Akash Singh", "Ratnangshu Das", "Ahan Basu", "Pushpak Jagtap"]
+    type: "preprint"
+    relationship: "background"
+    identifier: "https://arxiv.org/abs/2605.10490"
+  - title: "SafeGlycemia-CBF: Closed-Form IOB-Compensated Control Barrier Functions for Automated Insulin Delivery in Lean 4 (accompanying note paper/PAPER_NOTE.pdf)"
+    authors: ["Romain Kocupyr"]
+    type: "paper"
+    relationship: "formalizes"
+    identifier: "https://github.com/RoaminS/safe-glycemia-cbf-lean4/blob/main/paper/PAPER_NOTE.pdf"
+    license: "Apache-2.0"
+
+automation:
+  methods:
+    - method: "agent"
+      framework: "Antigravity + formal-ag-forge + lean-colab-mcp"
+      models:
+        - "Gemini"
+  tool_setup: >-
+    Problem formulation, Lean 4 v4.36.0 / Mathlib fc4f59e5 proof construction, standalone exact
+    Python verification and 14 adversarial mutation tests, 1,000-patient synthetic ODE benchmark,
+    and comparator validation directed by Romain Kocupyr using Antigravity (Gemini).
+
+review:
+  status: "self-assessed"
+
+scope:
+  summary: >-
+    Certifies 10 comparator declarations in Lean 4 v4.36.0 (Challenge.lean / Solution.lean):
+    SafeGlycemia.positivity_and_iob_conservation, continuous_iob_hocbf_safety,
+    cbf_qp_minimal_override_optimality, sampled_data_and_dropout_horizon,
+    cgm_interstitial_lag_and_noise_tube, population_parametric_robustness,
+    reactive_controller_hypoglycemia_impossibility, exercise_sensitivity_surge_critical_threshold,
+    bihormonal_glucagon_rescue_separation, and multi_cycle_sampled_aid_indefinite_safety.
+    All Lean theorems establish exact properties of the 3-compartment Bergman PK/PD ODE and
+    first-order interstitial CGM lag ODE. Companion Python scripts in deliverable/ are
+    independent in-silico ODE verification and synthetic cohort tools not formalized in Lean.
+    No human clinical validation or medical advice is claimed. Zero sorry_count, zero compiler
+    warnings, and empty axioms refer specifically to the checked proof modules (Solution.lean,
+    SafeGlycemia.lean, SafeGlycemia/Defs.lean, SafeGlycemia/Core.lean,
+    SafeGlycemia/DelayRobust.lean, SafeGlycemia/Separation.lean); Challenge.lean intentionally
+    contains 10 deliberate sorry placeholders as the Palomar audit surface.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
